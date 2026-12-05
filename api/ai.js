@@ -18,7 +18,7 @@ function combos() {
   const e = process.env, out = [];
   if (e.GEMINI_API_KEY) for (const m of uniq([e.GEMINI_MODEL, 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash']))
     out.push({ name: 'gemini', kind: 'openai', key: e.GEMINI_API_KEY, model: m, url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', extra: m === 'gemini-2.5-flash' ? { reasoning_effort: 'none' } : {} });
-  if (e.GROQ_API_KEY) for (const m of uniq([e.GROQ_MODEL, 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant']))
+  if (e.GROQ_API_KEY) for (const m of uniq([e.GROQ_MODEL, 'openai/gpt-oss-120b', 'llama-3.1-8b-instant']))
     out.push({ name: 'groq', kind: 'openai', key: e.GROQ_API_KEY, model: m, url: 'https://api.groq.com/openai/v1/chat/completions', extra: {} });
   if (e.AI_API_KEY || e.ANTHROPIC_API_KEY) {
     const prov = (e.AI_PROVIDER || (e.AI_API_KEY && !e.ANTHROPIC_API_KEY ? 'openai' : 'anthropic')).toLowerCase();
