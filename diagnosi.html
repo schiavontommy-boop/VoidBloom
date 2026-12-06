@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>VOIDBLOOM · Diagnosi</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#07070c;color:#eceef6;font:16px/1.5 system-ui,sans-serif;padding:24px 16px 60px}
+main{max-width:680px;margin:0 auto}h1{font-size:24px;margin:0 0 4px}p.s{color:#9aa0b4;margin:0 0 20px}
+.r{border:1px solid #23263a;border-radius:14px;padding:14px 16px;margin:10px 0;background:#0e0f18}
+.r b{display:block}.ok{border-color:#1f6b4c}.ko{border-color:#8a3040}.wa{border-color:#8a6a20}
+.r small{display:block;color:#b8bdd0;margin-top:4px;word-break:break-word;white-space:pre-line}
+button{font:inherit;font-weight:600;border:0;border-radius:99px;padding:12px 20px;background:linear-gradient(90deg,#3dffa0,#2fd8ff);color:#04110b;cursor:pointer;margin:8px 8px 0 0}
+button.g{background:#1a1c2b;color:#eceef6;border:1px solid #2c3050}
+</style></head><body><main>
+<h1>Diagnosi del sito</h1><p class="s">Controlla le funzioni del server e dice cosa correggere. Puoi cancellare questo file quando hai finito.</p>
+<div id="out"></div>
+<button id="again">Ripeti il controllo</button><button class="g" id="clear">Svuota cache e ricarica</button>
+<script>
+const out=document.getElementById('out');
+const row=(t,k,txt,fix)=>{const d=document.createElement('div');d.className='r '+k;const b=document.createElement('b');b.textContent=(k==='ok'?'✓ ':k==='ko'?'✗ ':'! ')+t;d.appendChild(b);
+ if(txt){const s=document.createElement('small');s.textContent=txt;d.appendChild(s)}
+ if(fix){const s=document.createElement('small');s.style.color='#ffd479';s.textContent='Cosa fare: '+fix;d.appendChild(s)}out.appendChild(d)};
+const jget=async(u,o)=>{try{const r=await fetch(u,Object.assign({cache:'no-store'},o||{}));let j=null;try{j=await r.clone().json()}catch(e){}return{r,j}}catch(e){return{err:e}}};
+async function run(){
+ out.textContent='';
+ // 1 versione di index.html
+ try{const t=await (await fetch('/?v='+Date.now(),{cache:'no-store'})).text();
+  t.includes('__srvInfo')?row('Versione del sito','ok','La pagina principale è l\'ultima versione.'):row('Versione del sito','ko','La pagina principale caricata sul server è ancora quella vecchia.','carica il nuovo index.html (e la cartella api) e rifai il deploy.')}
+ catch(e){row('Versione del sito','wa','Non riesco a leggere la pagina principale.')}
+ // 2 service worker
+ if('serviceWorker' in navigator){const rg=await navigator.serviceWorker.getRegistrations();
+  rg.length?row('Cache del browser (service worker)','wa','Questo browser ha '+rg.length+' service worker attivo: può mostrarti la versione vecchia del sito.','premi «Svuota cache e ricarica» qui sotto.'):row('Cache del browser (service worker)','ok','Nessun service worker attivo.')}
+ // 3 config
+ let c=await jget('/api/config');
+ if(c.err||!c.r)row('/api/config','ko','Il server non risponde.','controlla che la cartella api sia nel deploy.');
+ else if(c.r.status===404)row('/api/config','ko','Non trovata (404): la cartella api non è stata caricata.','copia la cartella api accanto a index.html e rifai il deploy.');
+ else if(c.j&&c.j.googleClientId)row('/api/config','ok','Google Client ID presente.');
+ else row('/api/config','wa','Funziona, ma GOOGLE_CLIENT_ID è vuoto: il pulsante Google non comparirà.','imposta GOOGLE_CLIENT_ID su Vercel (solo se vuoi l\'accesso con Google).');
+ // 4 google
+ let g=await jget('/api/google');
+ if(g.err||!g.r)row('/api/google','ko','Il server non risponde.');
+ else if(g.r.status===404)row('/api/google','ko','Non trovata (404).','carica la cartella api e rifai il deploy.');
+ else row('/api/google','ok','Funzione presente (risposta '+g.r.status+').');
+ // 5 ai GET
+ let a=await jget('/api/ai');let aiKey=false;
+ if(a.err||!a.r)row('/api/ai','ko','Il server non risponde.');
+ else if(a.r.status===404)row('/api/ai','ko','Non trovata (404): senza questa funzione l\'AI non può generare i testi.','carica la cartella api e rifai il deploy.');
+ else if(a.j&&a.j.funzione==='attiva'){aiKey=String(a.j.chiave).startsWith('presente');
+  aiKey?row('/api/ai','ok','Attiva. Provider: '+a.j.provider+' · modello: '+a.j.modello+' · chiave presente.'):row('/api/ai','ko','Attiva, ma la chiave AI è mancante.','su Vercel → Settings → Environment Variables aggiungi GEMINI_API_KEY (aistudio.google.com/apikey) o GROQ_API_KEY (console.groq.com/keys), poi Deployments → Redeploy.')}
+ else row('/api/ai','wa','Risposta inattesa ('+a.r.status+'). Probabile vecchia versione di api/ai.js.','sostituisci api/ai.js con quello nuovo e rifai il deploy.');
+ // 5b prova reale dei provider AI (Gemini / Groq)
+ if(a.j&&a.j.funzione==='attiva'&&aiKey){const tj=await jget('/api/ai?test=1');
+  if(tj.j&&tj.j.prove){const ok=String(tj.j.verdetto||'').startsWith('L\'AI FUNZIONA');
+   row('Prova dei provider AI',ok?'ok':'ko',tj.j.prove.map(p=>p.provider+' '+p.modello+': '+p.esito+(p.ms?' ('+p.ms+' ms)':'')+(p.dettaglio?' — '+p.dettaglio:'')).join('\n'),ok?'':'HTTP 401/403 = chiave sbagliata o non attiva: creane una nuova; 429 = limite gratuito raggiunto: attendi; 404 = modello non disponibile.')}
+  else if(tj.j&&tj.j.verdetto)row('Prova dei provider AI','ko',tj.j.verdetto)}
+ // 6 prova di generazione
+ if(a.r&&a.r.status!==404){
+  try{const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'Rispondi solo con la parola: ok'}],max_tokens:100,temperature:0})});
+   if(r.ok&&r.body){const rd=r.body.getReader(),dc=new TextDecoder();let txt='',n=0;while(n++<40){const x=await rd.read();if(x.done)break;txt+=dc.decode(x.value,{stream:true});if(txt.includes('"content"'))break}
+    txt.includes('"content"')?row('Prova di generazione','ok','Il server AI ha risposto: la trasmutazione dovrebbe funzionare.'):row('Prova di generazione','ko','Risposta vuota dal server AI.','controlla modello e indirizzo (AI_MODEL, AI_API_URL).')}
+   else{let j=null;try{j=await r.json()}catch(e){}row('Prova di generazione','ko','Errore '+r.status+(j&&j.detail?': '+j.detail:j&&j.error?': '+j.error:''),
+     r.status===500?'imposta GEMINI_API_KEY o GROQ_API_KEY su Vercel e fai Redeploy.':/401|403/.test(j&&j.detail||'')?'la chiave AI è errata o scaduta: creane una nuova.':/404/.test(j&&j.detail||'')?'modello o indirizzo errati: controlla AI_MODEL e AI_API_URL.':/429/.test(j&&j.detail||'')?'limite gratuito raggiunto: attendi qualche minuto o usa un altro provider.':'')}}
+  catch(e){row('Prova di generazione','ko','Il server non risponde: '+e.message)}}
+ // 7 plan
+ let p=await jget('/api/plan?uid=diagnosi0000000000');
+ if(p.err||!p.r)row('/api/plan','ko','Il server non risponde.');
+ else if(p.r.status===404)row('/api/plan','ko','Non trovata (404).','carica la cartella api.');
+ else p.r.status===500?row('/api/plan','wa','Presente, ma manca STRIPE_SECRET_KEY: i piani a pagamento non si attivano.','imposta STRIPE_SECRET_KEY su Vercel (solo se usi Stripe).'):row('/api/plan','ok','Funzione presente.');
+}
+document.getElementById('again').onclick=run;
+document.getElementById('clear').onclick=async()=>{try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.href='/diagnosi.html?'+Date.now()};
+run();
+</script></main></body></html>
