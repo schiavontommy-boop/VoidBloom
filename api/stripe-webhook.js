@@ -56,12 +56,11 @@ async function salvaAbbonamento(sub, uid) {
     rinnovo_automatico: !sub.cancel_at_period_end,
     updated_at: new Date().toISOString(),
   };
-  const utenteId = await utenteIdDaUid(uid);
-  if (utenteId) riga.utente_id = utenteId;
-  if (!riga.utente_id) {
-    // senza utente non si può creare la riga: si prova a recuperarla se esiste già
-    const esistente = await supabase('abbonamenti?stripe_subscription_id=eq.' + encodeURIComponent(sub.id) + '&select=id&limit=1');
-    if (!(Array.isArray(esistente) && esistente[0])) { console.error('webhook: utente non trovato per uid', uid); return; }
+  const esistente = await supabase('abbonamenti?stripe_subscription_id=eq.' + encodeURIComponent(sub.id) + '&select=id&limit=1');
+  if (!(Array.isArray(esistente) && esistente[0])) {
+    const utenteId = await utenteIdDaUid(uid);
+    if (!utenteId) throw new Error('utente non trovato per client_reference_id: ' + uid);
+    riga.utente_id = utenteId;
   }
   await supabase('abbonamenti?on_conflict=stripe_subscription_id', {
     method: 'POST',
@@ -93,7 +92,7 @@ async function handler(req, res) {
     return json(res, 200, { ok: true });
   } catch (e) {
     console.error('stripe-webhook', e && e.message, e && e.detail);
-    return json(res, 500, { error: 'store' });
+    return json(res, 500, { error: 'store', detail: String(e && e.message || e).slice(0, 200) });
   }
 }
 
