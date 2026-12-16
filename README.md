@@ -1,3 +1,4 @@
+<img width="1280" height="720" alt="simple-monochromatic-wordmark-logo-4" src="https://github.com/user-attachments/assets/17ade237-27f4-4a8d-b88d-5f45601075e2" />
 # VOIDBLOOM — pacchetto del sito
 
 Sito statico (`index.html`) + funzioni serverless nella cartella `api/` (senza dipendenze, Node 18+).
