@@ -1,4 +1,5 @@
-<img width="1280" height="720" alt="remove-the-white-background" src="https://github.com/user-attachments/assets/90b7c1ee-002e-4f0e-a982-f20ac98066c9" />
+<img width="1280" height="720" alt="simple-monochromatic-wordmark-logo-4" src="https://github.com/user-attachments/assets/afd03130-12fa-44ea-8d28-576b17c11e36" />
+
 
 # VOIDBLOOM — pacchetto del sito
 
