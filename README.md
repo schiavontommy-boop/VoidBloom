@@ -1,64 +1,145 @@
 <img width="1280" height="720" alt="simple-monochromatic-wordmark-logo-4" src="https://github.com/user-attachments/assets/afd03130-12fa-44ea-8d28-576b17c11e36" />
 
+# VOIDBLOOM
 
-# VOIDBLOOM — pacchetto del sito
+**L'intelligenza che trasmuta.**
 
-Sito statico (`index.html`) + funzioni serverless nella cartella `api/` (senza dipendenze, Node 18+).
-Pensato per **Vercel**: carica il contenuto di questa cartella nello stesso progetto collegato al tuo dominio e il dominio resta lo stesso.
+> *Non migliora. Trasmuta.*
 
-## Contenuto
-- `index.html` — l'app con tutte le modifiche (10 lingue integrate, menu mobile, registrazione obbligatoria, dati separati per account, cambio piano).
-- `api/config.js` — dà all'app l'ID client di Google.
-- `api/google.js` — verifica l'accesso con Google e crea un identificativo non indovinabile.
-- `api/plan.js` — legge da Stripe il piano attivo della persona.
-- `api/portal.js` — apre il portale Stripe per gestire o disdire l'abbonamento.
-- `api/cancel.js` — disdetta immediata dell'abbonamento dall'app (pulsante «Disdici abbonamento»); poi la persona torna ai Piani con il piano gratuito. Annulla solo gli abbonamenti collegati al suo identificativo.
-- `api/robots.js`, `api/sitemap.js` — `/robots.txt` e `/sitemap.xml` generati dal dominio (rewrite in `vercel.json`).
-- `privacy.html`, `termini.html` — bozze da completare.
-- `api/ai.js` — generazione AI lato server in streaming (opzionale).
-- `vercel.json`, `package.json`, `.env.example`.
+VOIDBLOOM è un generatore AI di **nomi**, **testi di vendita** e **post per i social**.  
+Scrivi un'idea confusa, un nome debole o un testo che non funziona: VOIDBLOOM lo dissolve e lo ricostruisce in qualcosa di chiaro, bello e pronto da usare.
 
-## Se qualcosa non va: apri la diagnosi
-Dopo il deploy apri `https://TUODOMINIO/diagnosi.html` (meglio in una finestra anonima). Controlla versione del sito, cache, `/api/config`, `/api/google`, `/api/ai` (con una vera prova di generazione) e `/api/plan`, e per ogni problema scrive cosa correggere. Quando hai finito puoi cancellare quel file.
+**Sito live:** [https://voidbloom-1.vercel.app](https://voidbloom-1.vercel.app)
 
-## I 7 fattori dell'«iceberg» (dal video) e cosa è stato fatto
-| Fattore | Cosa c'è ora | Cosa devi fare tu |
-|---|---|---|
-| **Appare su Google** | Titolo e descrizione con le parole che la gente cerca, in italiano e in inglese (e adattati alle altre 9 lingue quando l'utente cambia lingua), parole chiave, dati strutturati (schema.org: applicazione, FAQ, sito), un testo descrittivo bilingue in fondo alla pagina, canonical, `robots.txt` e `sitemap.xml` generati dal tuo dominio, `h1` unico | In Google Search Console aggiungi il sito e invia `/sitemap.xml` |
-| **Abre rápido** | Pagina ~145 KB compressa, font non bloccanti, cache lunga per le icone, API mai in cache | Controlla il punteggio su pagespeed.web.dev |
-| **Cabe no celular** | Layout mobile, menu hamburger, scrittura da destra a sinistra per arabo/urdu | — |
-| **Sito seguro** | HTTPS con HSTS, anti-clickjacking, `nosniff`, Referrer/Permissions-Policy, controllo dell'origine sulle API (nessun altro sito può usare le tue chiavi AI), password con hash PBKDF2 e blocco dopo 5 tentativi, testo dell'AI sempre «escapato» | La CSP completa è in **sola segnalazione** (`Content-Security-Policy-Report-Only`): apri il sito con la console del browser, se non vedi violazioni rinomina l'header in `Content-Security-Policy` |
-| **WhatsApp in 1 tocco** | Pulsante fisso con messaggio già scritto nella lingua scelta | Il numero `393519649540` è già in `WA_NUMBER` dentro `index.html` (puoi cambiarlo lì o con `WHATSAPP_NUMBER` su Vercel) |
-| **Tu vê quem chegou** | Eventi anonimi (prova, registrazione, accesso, trasmutazione, apertura pagamento, disdetta, lingua) + visite con Vercel Web Analytics, senza cookie e senza testi o email | Nel progetto Vercel: tab Analytics → Enable. Gli eventi personalizzati richiedono un piano che li includa |
-| **O site é teu** | `privacy.html` e `termini.html`, link nel footer | Vedi la lista qui sotto |
+---
 
-### Il sito è tuo: lista di controllo
-- Il dominio è registrato a **tuo** nome (controlla il titolare presso il registrar) e hai tu l'accesso.
-- Il repository GitHub e il progetto Vercel sono nel **tuo** account.
-- Le chiavi (Stripe, Google, Gemini/Groq) sono create dai **tuoi** account e salvate solo come variabili d'ambiente.
-- `privacy.html` e `termini.html` sono compilati con il titolare e l'email di contatto: fai comunque rivedere i testi a un professionista.
+## Cos'è
 
-## Messa online
-1. Se hai già una cartella `api/` che funziona (soprattutto `google.js`, `plan.js`, `portal.js`), **tienila**: per le ultime modifiche dell'app basta sostituire `index.html`. Altrimenti copia questi file **sopra** al tuo progetto, senza cancellare gli altri: il sito usa anche `manifest.webmanifest`, `sw.js` e la cartella `icons/`, che non sono in questo pacchetto. Se dopo il deploy vedi ancora la vecchia versione, il service worker (`sw.js`) la sta servendo dalla cache: in Chrome apri DevTools → Application → Service Workers → «Unregister», poi «Clear site data»; oppure prova in una finestra anonima.
-2. In Vercel → Settings → Environment Variables inserisci le variabili di `.env.example` che ti servono, poi rifai il deploy.
-3. Stripe: nel Payment Link, come pagina dopo il pagamento imposta
-   `https://TUODOMINIO/?pagamento=ok&session_id={CHECKOUT_SESSION_ID}`
-   L'app collega ogni pagamento alla persona con `client_reference_id`.
-4. Google (se lo usi): in Google Cloud aggiungi `https://TUODOMINIO` tra le «Origini JavaScript autorizzate».
+VOIDBLOOM è un assistente creativo pensato per:
 
-## Se l'accesso con Google dà errore
-Ora il messaggio finisce con il motivo tra parentesi quadre. Cosa significano:
-- `[manca GOOGLE_CLIENT_ID sul server]` / `[manca UID_SALT sul server]` → aggiungi la variabile in Vercel e rifai il deploy.
-- `[GOOGLE_CLIENT_ID sul server diverso da quello del sito]` → l'ID in Vercel non è quello del client OAuth usato dal sito: copia quello giusto da Google Cloud → Credenziali.
-- `[/api/google non trovata: manca la cartella api]` → la cartella `api` non è nel deploy.
-- Un errore mostrato **da Google** (finestra con «origin_mismatch» o «origin not allowed») → in Google Cloud, sul client OAuth, aggiungi `https://TUODOMINIO` (e `https://www.TUODOMINIO` se lo usi) alle «Origini JavaScript autorizzate». Le modifiche possono impiegare qualche minuto.
-- Se avevi già un tuo `api/google.js` funzionante, **non sovrascriverlo**: l'app chiede solo `{uid, name}`. Con il mio, l'identificativo degli utenti Google cambia, e chi aveva già un abbonamento collegato al vecchio non lo ritroverebbe.
-- Imposta `UID_SALT` (stringa lunga e casuale) e non cambiarla più: se manca, si usa la chiave Stripe e cambiarla (test → live) cambierebbe gli identificativi.
+- Freelance
+- Piccole attività
+- Creator
+- Chiunque abbia un'idea ferma o un testo che non converte
 
-## Da sapere
-- I link di pagamento dentro `index.html` (costante `STRIPE`) sono **di prova** (`test_`). In produzione sostituiscili con quelli live e usa `sk_live_...`.
-- La disdetta dall'app è **immediata**: il piano a pagamento finisce subito e non c'è rimborso del periodo non usato. Chi preferisce disdire a fine periodo usa «Gestisci pagamento» (portale Stripe). Se manca `api/cancel.js` il pulsante apre in automatico il portale Stripe.
-- Il piano si decide dall'importo dell'abbonamento: da 15 €/mese equivalenti in su è Studio, sotto è Fiore (con i prezzi attuali 9/79 € e 29/254 €). Si regola con `STUDIO_MIN_MONTHLY_CENTS`.
-- Senza una chiave AI (GEMINI_API_KEY o GROQ_API_KEY) la generazione dei testi non funziona: non c'è più un ripiego gratuito.
-- Le password dell'accesso con email non sono verificate (non c'è un database utenti): l'accesso protetto è quello con Google.
-- Su Netlify o Cloudflare le funzioni vanno adattate alla loro interfaccia.
+Gli dai **il vuoto** (ciò che non funziona) e ti restituisce **il fiore** (una versione nuova e utilizzabile).
+
+Funziona in **italiano**, **inglese** e altre 9 lingue.
+
+---
+
+## Come funziona
+
+Tre gesti. Nessuna esperienza richiesta.
+
+1. **Scrivi il vuoto**  
+   Inserisci con parole tue ciò che non ti convince: un'idea, un nome, un annuncio, un profilo social, un progetto abbandonato. Anche scritto male va bene.
+
+2. **Premi Trasmuta**  
+   L'AI elabora. Nel frattempo vedi un'animazione di un buco nero che si dissolve in uno sciame di farfalle.
+
+3. **Leggi e usa**  
+   Ricevi un risultato concreto: nome, titolo, testo, offerta o piano. Copialo e usalo subito. Se non ti convince, modifica l'input e riprova.
+
+---
+
+## Struttura della risposta
+
+Ogni trasformazione segue sempre lo stesso schema:
+
+| Parte          | Cosa fa                                      | Piano          |
+|----------------|----------------------------------------------|----------------|
+| **The Void**   | Diagnosi diretta di cosa non funziona        | Gratuito       |
+| **The Mirror** | Tre versioni alternative + fusione           | Gratuito       |
+| **The Bloom**  | Il risultato finale pronto da usare          | Gratuito       |
+| **The Flight** | Tre mosse pratiche per portarlo nel mondo    | Piano Fiore    |
+| **The Signature** | Palette, tipografia, tono di voce         | Piano Studio   |
+
+---
+
+## Cosa puoi creare
+
+- Nomi e idee di brand per negozi, progetti e prodotti
+- Testi di vendita e pagine di presentazione
+- Offerte con promessa, prezzo, bonus e garanzia
+- Post per Instagram e altri social, con piano d'azione in tre mosse
+
+### Modalità disponibili
+- Libero
+- Nome e brand
+- Testi di vendita
+- Offerte
+- Post social
+
+### Stili
+- Standard
+- Più sfrontato
+- Più elegante
+- Più commerciale
+
+---
+
+## Piani
+
+### Il Seme (Gratuito)
+- 3 trasformazioni complete al giorno
+- The Void, The Mirror e The Bloom interi
+- Risultato pronto da copiare e usare
+- Senza The Flight, cronologia e salvataggio
+
+### Fiore
+- Tutto del piano Il Seme
+- **The Flight** (3 mosse concrete)
+- Trasformazioni illimitate (con limite anti-abuso)
+- Cronologia completa con copia e download
+- Rigenera The Bloom quante volte vuoi
+- Modalità per tipo di input
+- Nessun marchio VOIDBLOOM sui testi esportati
+
+### Studio
+- Tutto dei piani precedenti
+- **The Signature** (palette, tipografia, tono di voce)
+- Progetti separati per cliente
+- Export in PDF con la tua grafica
+- Stile regolabile
+
+I pagamenti sono gestiti da **Stripe**.
+
+---
+
+## Esempio
+
+**Input (il vuoto):**  
+«Vendo candele fatte a mano, ho un sito ma nessuno compra.»
+
+**Output (il fiore – esempio illustrativo):**  
+**NOTTE ACCESA**  
+Una sola colata a settimana, candele numerate, in vendita fino a esaurimento.  
+Non una candela: un rituale con la scadenza.
+
+---
+
+## FAQ rapide
+
+**Devo installare qualcosa?**  
+No. Solo registrazione (email o Google). Funziona interamente online.
+
+**Cosa succede al testo che scrivo?**  
+Viene inviato a un servizio AI di terzi per generare la risposta. Evita di inserire dati personali o riservati.
+
+**Il risultato mi farà guadagnare?**  
+È una proposta creativa, non una garanzia di vendite. Verifica sempre l'idea con persone reali.
+
+**Posso riprovare con lo stesso testo?**  
+Sì. Ogni volta può uscire un risultato diverso.
+
+---
+
+## Link
+
+- **App:** [https://voidbloom-1.vercel.app](https://voidbloom-1.vercel.app)
+- **Provalo gratis** → registrati e ottieni 3 trasformazioni complete al giorno
+
+---
+
+*VOIDBLOOM — Non migliora. Trasmuta.*
