@@ -46,15 +46,6 @@ Dopo il deploy apri `https://TUODOMINIO/diagnosi.html` (meglio in una finestra a
    L'app collega ogni pagamento alla persona con `client_reference_id`.
 4. Google (se lo usi): in Google Cloud aggiungi `https://TUODOMINIO` tra le «Origini JavaScript autorizzate».
 
-## Se compare «Il servizio AI non risponde»
-L'app **non usa più servizi gratuiti di terzi senza chiave**: genera i testi solo tramite `/api/ai` (Gemini, riserva Groq). Se il messaggio «Il servizio AI non risponde» compare sempre, manca la chiave sul server o il provider rifiuta la richiesta. Serve **almeno una chiave AI**:
-1. Crea una chiave gratuita: Gemini su https://aistudio.google.com/apikey oppure Groq su https://console.groq.com/keys.
-2. In Vercel → Settings → Environment Variables aggiungi `GEMINI_API_KEY` (o `GROQ_API_KEY`, o entrambe: la seconda fa da riserva). Spunta Production, Preview e Development.
-3. Deployments → ⋯ → **Redeploy** (senza il redeploy la variabile non viene letta).
-4. Apri `https://TUODOMINIO/api/ai`: deve comparire `"chiave":"presente"`. Poi prova una trasmutazione.
-**Controllo rapido:** apri `https://TUODOMINIO/api/ai?test=1`: prova davvero Gemini e Groq e scrive nel campo `verdetto` quale funziona e perché uno fallisce. `api/ai.js` è autonomo: basta caricare questo solo file nella cartella `api/` (non dipende dagli altri) e rifare il deploy.
-Per vedere la causa tecnica di un errore dell'app aggiungi `?debug=1` all'indirizzo del sito: sotto il messaggio compare `[server: ...]`.
-
 ## Se l'accesso con Google dà errore
 Ora il messaggio finisce con il motivo tra parentesi quadre. Cosa significano:
 - `[manca GOOGLE_CLIENT_ID sul server]` / `[manca UID_SALT sul server]` → aggiungi la variabile in Vercel e rifai il deploy.
